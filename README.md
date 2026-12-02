@@ -1,11 +1,6 @@
 ## EX. NO:2 IMPLEMENTATION OF PLAYFAIR CIPHER
 
- 
-
-## AIM:
- 
-
- 
+## AIM: 
 
 To write a C program to implement the Playfair Substitution technique.
 
@@ -21,8 +16,6 @@ To encrypt a message, one would break the message into digrams (groups of 2 lett
 ## EXAMPLE:
 ![image](https://github.com/Hemamanigandan/EX-NO-2-/assets/149653568/e6858d4f-b122-42ba-acdb-db18ec2e9675)
 
- 
-
 ## ALGORITHM:
 
 STEP-1: Read the plain text from the user.
@@ -31,13 +24,197 @@ STEP-3: Arrange the keyword without duplicates in a 5*5 matrix in the row order 
 STEP-4: Group the plain text in pairs and match the corresponding corner letters by forming a rectangular grid.
 STEP-5: Display the obtained cipher text.
 
+## Program:
+```
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
 
+char matrix[5][5];
 
+void generateMatrix(char key[])
+{
+    int used[26] = {0};
+    int i, j, k = 0;
+    char ch;
 
-Program:
+    used['J' - 'A'] = 1;
 
+    for (i = 0; key[i] != '\0'; i++)
+    {
+        ch = toupper(key[i]);
 
+        if (ch == 'J')
+            ch = 'I';
 
+        if (ch >= 'A' && ch <= 'Z' && !used[ch - 'A'])
+        {
+            matrix[k / 5][k % 5] = ch;
+            used[ch - 'A'] = 1;
+            k++;
+        }
+    }
 
+    for (ch = 'A'; ch <= 'Z'; ch++)
+    {
+        if (!used[ch - 'A'])
+        {
+            matrix[k / 5][k % 5] = ch;
+            used[ch - 'A'] = 1;
+            k++;
+        }
+    }
+}
 
-Output:
+void displayMatrix()
+{
+    int i, j;
+
+    printf("\nPlayfair Key Matrix:\n");
+
+    for (i = 0; i < 5; i++)
+    {
+        for (j = 0; j < 5; j++)
+            printf("%c ", matrix[i][j]);
+
+        printf("\n");
+    }
+}
+
+void findPosition(char ch, int *row, int *col)
+{
+    int i, j;
+
+    if (ch == 'J')
+        ch = 'I';
+
+    for (i = 0; i < 5; i++)
+    {
+        for (j = 0; j < 5; j++)
+        {
+            if (matrix[i][j] == ch)
+            {
+                *row = i;
+                *col = j;
+                return;
+            }
+        }
+    }
+}
+
+void prepareText(char text[], char prepared[])
+{
+    int i, j = 0;
+    char a, b;
+
+    for (i = 0; text[i] != '\0';)
+    {
+        a = toupper(text[i++]);
+
+        if (a == 'J')
+            a = 'I';
+
+        if (a < 'A' || a > 'Z')
+            continue;
+
+        b = '\0';
+
+        while (text[i] != '\0')
+        {
+            b = toupper(text[i]);
+
+            if (b >= 'A' && b <= 'Z')
+            {
+                if (b == 'J')
+                    b = 'I';
+
+                if (b != a)
+                    break;
+            }
+
+            i++;
+            b = '\0';
+        }
+
+        if (b == '\0')
+        {
+            prepared[j++] = a;
+            prepared[j++] = 'X';
+        }
+        else
+        {
+            prepared[j++] = a;
+            prepared[j++] = b;
+            i++;
+        }
+    }
+
+    prepared[j] = '\0';
+}
+
+void playfair(char text[], char result[], int mode)
+{
+    int i;
+    int r1, c1, r2, c2;
+
+    for (i = 0; text[i] != '\0'; i += 2)
+    {
+        findPosition(text[i], &r1, &c1);
+        findPosition(text[i + 1], &r2, &c2);
+
+        if (r1 == r2)
+        {
+            result[i] = matrix[r1][(c1 + mode + 5) % 5];
+            result[i + 1] = matrix[r2][(c2 + mode + 5) % 5];
+        }
+        else if (c1 == c2)
+        {
+            result[i] = matrix[(r1 + mode + 5) % 5][c1];
+            result[i + 1] = matrix[(r2 + mode + 5) % 5][c2];
+        }
+        else
+        {
+            result[i] = matrix[r1][c2];
+            result[i + 1] = matrix[r2][c1];
+        }
+    }
+
+    result[i] = '\0';
+}
+
+int main()
+{
+    char key[100], plaintext[200];
+    char prepared[400], encrypted[400], decrypted[400];
+
+    printf("Enter keyword: ");
+    scanf("%99s", key);
+
+    printf("Enter plaintext: ");
+    scanf("%199s", plaintext);
+
+    generateMatrix(key);
+
+    displayMatrix();
+
+    prepareText(plaintext, prepared);
+
+    printf("\nPrepared Text: %s", prepared);
+
+    playfair(prepared, encrypted, 1);
+
+    printf("\nEncrypted Text: %s", encrypted);
+
+    playfair(encrypted, decrypted, -1);
+
+    printf("\nDecrypted Text: %s\n", decrypted);
+
+    return 0;
+}
+```
+
+## Output:
+<img width="1886" height="885" alt="image" src="https://github.com/user-attachments/assets/8b26d5fd-4e5a-460c-bc9c-f980a6c48632" />
+
+## Result:
+The program is implemented successfully.
